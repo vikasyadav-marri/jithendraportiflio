@@ -132,8 +132,8 @@ function useFaces(): Face[] {
             <h4>Let's build something.</h4>
             <ul className="pg__contact">
               <li><span>Email</span>{profile.links.email}</li>
-              <li><span>LinkedIn</span>{linkedinHandle}</li>
-              <li><span>GitHub</span>{githubHandle}</li>
+              {profile.links.linkedin && <li><span>LinkedIn</span>{linkedinHandle}</li>}
+              {profile.links.github && <li><span>GitHub</span>{githubHandle}</li>}
               <li><span>Based in</span>{profile.location}</li>
             </ul>
             <a className="btn btn--sm pg__dl" href={profile.links.resume} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>
@@ -240,27 +240,33 @@ function useSectionFaces(base: Face[]): Record<string, Face[]> {
               <h4>{p.title}</h4>
               <p>{p.description}</p>
               <p className="pg__muted">{p.stack.join(" · ")}</p>
-              <a className="btn btn--sm pg__dl" href={p.repo} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>
-                Source on GitHub ↗
-              </a>
+              {p.repo && (
+                <a className="btn btn--sm pg__dl" href={p.repo} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>
+                  Source on GitHub ↗
+                </a>
+              )}
             </Page>
           ),
         })),
-        {
-          key: "proj-more",
-          node: (
-            <Page n={projects.length + 1} title="More on GitHub">
-              <h4>{copy.projects.moreTitle}</h4>
-              <ul>
-                {moreRepos.map((r) => (
-                  <li key={r.name}>
-                    <b>{r.name}</b>: {r.note}
-                  </li>
-                ))}
-              </ul>
-            </Page>
-          ),
-        },
+        ...(profile.links.github
+          ? [
+              {
+                key: "proj-more",
+                node: (
+                  <Page n={projects.length + 1} title="More on GitHub">
+                    <h4>{copy.projects.moreTitle}</h4>
+                    <ul>
+                      {moreRepos.map((r) => (
+                        <li key={r.name}>
+                          <b>{r.name}</b>: {r.note}
+                        </li>
+                      ))}
+                    </ul>
+                  </Page>
+                ),
+              },
+            ]
+          : []),
         backOf("projects"),
       ],
       journey: [

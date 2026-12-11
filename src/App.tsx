@@ -106,24 +106,6 @@ function CaseCard({ c, index }: { c: CaseStudy; index: number }) {
   );
 }
 
-function NovaMock() {
-  return (
-    <div className="nova" aria-hidden="true">
-      <div className="nova__top">
-        <span className="dot" /> # team-chat <em>4 online</em>
-      </div>
-      <div className="nova__msgs">
-        <p className="msg msg--user"><b>Sam</b> can someone recap the launch thread?</p>
-        <p className="msg msg--user"><b>Jo</b> /summarize</p>
-        <p className="msg msg--ai">
-          <b>AI</b> Launch moved to Friday. Testing is done; the export bug is still open (owner: Jo).
-        </p>
-        <p className="msg msg--user"><b>Sam</b> @ai translate that 🔊</p>
-        <p className="msg msg--ai typing"><b>AI</b> <span /><span /><span /></p>
-      </div>
-    </div>
-  );
-}
 
 /** Slot-machine roll for a value like "10h → 30m" or "−70%": digits spin, then settle. */
 function rollIn(el: HTMLElement) {
@@ -329,14 +311,17 @@ export default function App() {
       // projects: pinned horizontal gallery on desktop
       const track = document.querySelector<HTMLElement>(".projects");
       if (track && !compact) {
-        const distance = () => track.scrollWidth - window.innerWidth + 80;
+        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
         gsap.to(track, {
           x: () => -distance(),
           ease: "none",
           scrollTrigger: { trigger: "#projects", start: "top top", end: () => "+=" + distance(), pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1 },
         });
         gsap.utils.toArray<HTMLElement>(".project").forEach((p) => {
-          gsap.fromTo(p.querySelector(".project__visual"), { scale: 1.15 }, { scale: 1, ease: "none", scrollTrigger: { trigger: "#projects", start: "top top", end: () => "+=" + distance(), scrub: true } });
+          const vis = p.querySelector(".project__visual");
+          if (vis) {
+            gsap.fromTo(vis, { scale: 1.15 }, { scale: 1, ease: "none", scrollTrigger: { trigger: "#projects", start: "top top", end: () => "+=" + distance(), scrub: true } });
+          }
         });
       } else {
         gsap.utils.toArray<HTMLElement>(".project").forEach((p) => {
@@ -556,7 +541,11 @@ export default function App() {
           <div className="projects">
             {projects.map((p, i) => (
               <article className={`project ${i === 0 ? "project--feature" : ""}`} key={p.title}>
-                <div className="project__visual">{p.image ? <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" /> : <NovaMock />}</div>
+                {p.image && (
+                  <div className="project__visual">
+                    <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" />
+                  </div>
+                )}
                 <div className="project__body">
                   <span className="eyebrow">{p.tag}</span>
                   <h3>{p.title}</h3>
@@ -566,30 +555,36 @@ export default function App() {
                       <span className="chip" key={s}>{s}</span>
                     ))}
                   </div>
-                  <div className="project__links">
-                    {p.live && (
-                      <a className="btn btn--sm" href={p.live} target="_blank" rel="noopener">Live demo ↗</a>
-                    )}
-                    <a className="btn btn--ghost btn--sm" href={p.repo} target="_blank" rel="noopener">Source on GitHub ↗</a>
-                  </div>
+                  {(p.live || p.repo) && (
+                    <div className="project__links">
+                      {p.live && (
+                        <a className="btn btn--sm" href={p.live} target="_blank" rel="noopener">Live demo ↗</a>
+                      )}
+                      {p.repo && (
+                        <a className="btn btn--ghost btn--sm" href={p.repo} target="_blank" rel="noopener">Source on GitHub ↗</a>
+                      )}
+                    </div>
+                  )}
                 </div>
               </article>
             ))}
-            <article className="project project--more">
-              <div className="project__body">
-                <span className="eyebrow">More on GitHub</span>
-                <h3>{copy.projects.moreTitle}</h3>
-                <ul className="repo-list">
-                  {moreRepos.map((r) => (
-                    <li key={r.name}>
-                      <b>{r.name}</b>
-                      <span>{r.note}</span>
-                    </li>
-                  ))}
-                </ul>
-                <a className="btn btn--sm" href={profile.links.github} target="_blank" rel="noopener">See everything ↗</a>
-              </div>
-            </article>
+            {profile.links.github && (
+              <article className="project project--more">
+                <div className="project__body">
+                  <span className="eyebrow">More on GitHub</span>
+                  <h3>{copy.projects.moreTitle}</h3>
+                  <ul className="repo-list">
+                    {moreRepos.map((r) => (
+                      <li key={r.name}>
+                        <b>{r.name}</b>
+                        <span>{r.note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <a className="btn btn--sm" href={profile.links.github} target="_blank" rel="noopener">See everything ↗</a>
+                </div>
+              </article>
+            )}
           </div>
         </section>
 
@@ -625,8 +620,8 @@ export default function App() {
             </p>
             <ul className="contact__list fade-up">
               <li><span>Email</span><a href={`mailto:${profile.links.email}`}>{profile.links.email}</a></li>
-              <li><span>LinkedIn</span><a href={profile.links.linkedin} target="_blank" rel="noopener">{linkedinHandle}</a></li>
-              <li><span>GitHub</span><a href={profile.links.github} target="_blank" rel="noopener">{githubHandle}</a></li>
+              {profile.links.linkedin && <li><span>LinkedIn</span><a href={profile.links.linkedin} target="_blank" rel="noopener">{linkedinHandle}</a></li>}
+              {profile.links.github && <li><span>GitHub</span><a href={profile.links.github} target="_blank" rel="noopener">{githubHandle}</a></li>}
             </ul>
           </div>
           <div className="desk-wrap">
